@@ -1,0 +1,85 @@
+# 安装docker-compose：pip install --upgrade pip;pip install docker-compose
+# 部署命令：docker-compose up -d
+# 创建网络：docker network create flink-net
+# 描述 Compose 文件的版本信息
+version: '3'
+# 定义服务，可以多个
+services:
+  jobmanager:
+    image: flink:1.20.2-java17
+    ports:
+      - "8081:8081"
+    command: jobmanager
+    volumes:
+      - ./job/artifacts:/opt/flink/usrlib
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        parallelism.default: 2
+    networks:
+      - flink-net
+  taskmanager:
+    image: flink:1.20.2-java17
+    depends_on:
+      - jobmanager
+    command: taskmanager
+    scale: 1
+    volumes:
+      - ./job/artifacts:/opt/flink/usrlib
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 2
+        parallelism.default: 2
+    networks:
+      - flink-net
+  postgres:
+    image: postgres:16.9
+    container_name: postgres
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=ThePgpass013@!
+      - POSTGRES_DB=postgres
+      - WAL_LEVEL=logical
+      - PGDATA=/var/lib/postgresql/data
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/conf/postgresql.conf:/var/lib/postgresql/postgresql.conf
+    command: postgres --config_file=/var/lib/postgresql/postgresql.conf
+    networks:
+      - flink-net
+  opensearch:
+    image: opensearchproject/opensearch:2.19.3
+    container_name: opensearch
+    ports:
+      - 9200:9200
+      - 9600:9600
+    environment:
+      - discovery.type=single-node
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=HiQsquare013:!
+    volumes:
+      - ./opensearch/data:/usr/share/opensearch/data
+    networks:
+      - flink-net
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:2.19.3
+    container_name: opensearch-dashboards
+    ports:
+      - 5601:5601
+    expose:
+      - '5601'
+    environment:
+      OPENSEARCH_HOSTS: '["https://opensearch:9200"]'
+    networks:
+      - flink-net
+      
+networks:
+  flink-net:
+
+volumes:
+  postgres_data:
