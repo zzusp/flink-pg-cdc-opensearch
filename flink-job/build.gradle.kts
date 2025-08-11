@@ -33,6 +33,7 @@ dependencies {
         set("commons-lang3", "3.17.0")
         set("fastjson2", "2.0.44")
         set("r2dbc-postgresql", "1.0.7.RELEASE")
+        set("r2dbc-pool", "1.0.2.RELEASE")
     }
 
     implementation("org.postgresql:postgresql:${ext.get("postgresql")}")
@@ -58,6 +59,7 @@ dependencies {
     implementation("org.opensearch.client:opensearch-rest-high-level-client:${ext.get("opensearch")}")
     // r2dbc-postgresql
     implementation("org.postgresql:r2dbc-postgresql:${ext.get("r2dbc-postgresql")}")
+    implementation("io.r2dbc:r2dbc-pool:${ext.get("r2dbc-pool")}")
 
 }
 

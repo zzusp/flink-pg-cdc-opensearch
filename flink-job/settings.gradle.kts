@@ -3,4 +3,4 @@ pluginManagement {
         kotlin("jvm") version "1.9.25"
     }
 }
-rootProject.name = "flink"
+rootProject.name = "flink-job"

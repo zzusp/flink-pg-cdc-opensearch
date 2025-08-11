@@ -34,4 +34,5 @@ build/
 ### VS Code ###
 .vscode/
 
-
+### OpenSearch Data ###
+opensearch/data/*
